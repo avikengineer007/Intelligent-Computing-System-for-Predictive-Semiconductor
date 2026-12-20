@@ -13,6 +13,11 @@ from thermosense.scheduler.baselines import (
     ReactiveDVFSScheduler,
     RoundRobinScheduler,
 )
+from thermosense.scheduler.predictive import (
+    MPCScheduler,
+    MPCWeights,
+    PredictiveHeuristicScheduler,
+)
 
 __all__ = [
     "ActiveTaskInfo",
@@ -20,6 +25,9 @@ __all__ = [
     "CoolestCoreScheduler",
     "ForecastBundle",
     "LeastLoadedScheduler",
+    "MPCScheduler",
+    "MPCWeights",
+    "PredictiveHeuristicScheduler",
     "ReactiveDVFSScheduler",
     "RoundRobinScheduler",
     "ScheduleDecision",

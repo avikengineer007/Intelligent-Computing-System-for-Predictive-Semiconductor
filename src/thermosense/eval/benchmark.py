@@ -21,6 +21,8 @@ from thermosense.scheduler import (
     BaseScheduler,
     CoolestCoreScheduler,
     LeastLoadedScheduler,
+    MPCScheduler,
+    PredictiveHeuristicScheduler,
     ReactiveDVFSScheduler,
     RoundRobinScheduler,
 )
@@ -40,6 +42,14 @@ def default_baseline_factories() -> dict[str, PolicyFactory]:
         "coolest_core": lambda: CoolestCoreScheduler(default_dvfs=1, hysteresis_c=3.0),
         "reactive_dvfs": lambda: ReactiveDVFSScheduler(throttle_temp_c=72.0, severe_temp_c=80.0),
     }
+
+
+def default_all_policy_factories() -> dict[str, PolicyFactory]:
+    """Return constructors for baseline + predictive scheduling policies."""
+    factories = default_baseline_factories()
+    factories["predictive_heuristic"] = lambda: PredictiveHeuristicScheduler()
+    factories["mpc"] = lambda: MPCScheduler()
+    return factories
 
 
 def run_benchmark(
