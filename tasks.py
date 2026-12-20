@@ -38,8 +38,10 @@ def cmd_check() -> int:
 
 
 def cmd_reproduce() -> int:
-    print("Full reproduction pipeline will be wired as phases complete.")
-    return cmd_check()
+    rc = cmd_check()
+    if rc != 0:
+        return rc
+    return _run([sys.executable, "-m", "thermosense.eval.reproduce"])
 
 
 def main() -> int:
