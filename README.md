@@ -1,0 +1,2 @@
+# Intelligent-Computing-System-for-Predictive-Semiconductor
+ThermoSense: Predictive semiconductor thermal stress &amp; workload scheduler. Forecasts per-tile temperatures 1-30s ahead using ML &amp; physics-informed models, then dynamically migrates tasks via MPC to cut peak heat, gradients, and cycling damage with minimal throughput loss. Includes an RC chip simulator, rainflow metrics, and read-only telemetry.
