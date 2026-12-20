@@ -1,5 +1,6 @@
 """Benchmark evaluation harness and ablation studies."""
 
+from thermosense.eval.ablations import perturb_floorplan, run_ablation_suite
 from thermosense.eval.benchmark import (
     default_all_policy_factories,
     default_baseline_factories,
@@ -12,6 +13,8 @@ __all__ = [
     "EpisodeResult",
     "default_all_policy_factories",
     "default_baseline_factories",
+    "perturb_floorplan",
+    "run_ablation_suite",
     "run_benchmark",
     "simulate_episode",
 ]

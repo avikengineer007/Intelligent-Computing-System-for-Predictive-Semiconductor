@@ -30,6 +30,7 @@ DEFAULT_DVFS_STATES: tuple[DVFSState, ...] = (
     DVFSState(name="low", frequency_ghz=1.2, voltage_v=0.75),
     DVFSState(name="nominal", frequency_ghz=2.4, voltage_v=0.95),
     DVFSState(name="turbo", frequency_ghz=3.6, voltage_v=1.15),
+    DVFSState(name="efficient", frequency_ghz=1.9, voltage_v=0.86),
 )
 
 

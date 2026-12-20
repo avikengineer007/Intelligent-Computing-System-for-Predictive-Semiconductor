@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from thermosense.chipsim import Floorplan
-from thermosense.config import ThermoSenseConfig
+from thermosense.config import ThermoSenseConfig, set_global_seed
 from thermosense.eval import default_all_policy_factories, run_benchmark
 from thermosense.logging_utils import RunLogger
 from thermosense.predictor import (
@@ -18,6 +18,7 @@ from thermosense.workloads import WorkloadKind
 
 
 def test_predictive_schedulers_reduce_peak_temp_and_cycling_damage(tmp_path: Path) -> None:
+    set_global_seed(42)
     fp = Floorplan.create_default(rows=4, cols=4, heterogeneous=True)
     # Train GRU strictly on training seeds [0, 1]
     train_eps = generate_diverse_episodes(

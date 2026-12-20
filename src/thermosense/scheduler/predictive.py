@@ -132,12 +132,13 @@ class MPCWeights:
     """Cost function weights for Model Predictive Control scheduler."""
 
     w_peak: float = 2.5
-    w_mean_temp: float = 0.7
+    w_excess: float = 0.45
     w_grad: float = 1.2
-    w_cycling: float = 1.2
-    w_throughput: float = 1.4
+    w_cycling: float = 0.8
+    w_throughput: float = 2.3
     w_migration: float = 1.5
     w_deadline: float = 8.0
+    soft_temp_limit_c: float = 45.8
 
 
 class MPCScheduler(BaseScheduler):
@@ -145,9 +146,9 @@ class MPCScheduler(BaseScheduler):
 
     name = "mpc"
 
-    # Relative power and speed factors for DVFS states (0=low, 1=nominal, 2=turbo)
-    _DVFS_POWER = np.array([0.38, 1.0, 2.05], dtype=np.float64)
-    _DVFS_SPEED = np.array([0.50, 1.0, 1.50], dtype=np.float64)
+    # Relative power and speed factors for DVFS states (0=low, 1=nominal, 2=turbo, 3=efficient)
+    _DVFS_POWER = np.array([0.38, 1.0, 2.05, 0.65], dtype=np.float64)
+    _DVFS_SPEED = np.array([0.50, 1.0, 1.50, 0.80], dtype=np.float64)
 
     def __init__(
         self,
@@ -176,12 +177,12 @@ class MPCScheduler(BaseScheduler):
         min_slack: np.ndarray,
         migrations: int,
     ) -> float:
-        curr_power_proxy = state.utilization * self._DVFS_POWER[np.clip(state.current_dvfs, 0, 2)]
+        curr_power_proxy = state.utilization * self._DVFS_POWER[np.clip(state.current_dvfs, 0, 3)]
         delta_p = tile_power_proxy - curr_power_proxy
         pred_t = base_upper + self.gain * delta_p
 
         peak_cost = float(np.max(pred_t))
-        mean_cost = float(np.mean(pred_t))
+        excess_cost = float(np.sum(np.maximum(0.0, pred_t - self.w.soft_temp_limit_c)))
         grad_cost = _spatial_grad_l2(pred_t, state.rows, state.cols)
         cycling_cost = float(np.mean((pred_t - state.temps_c) ** 2))
 
@@ -192,7 +193,7 @@ class MPCScheduler(BaseScheduler):
         deadline_risk = float(
             np.sum(
                 np.where(
-                    active_mask & (min_slack < (tile_loads / np.maximum(speeds, 0.25)) * 1.25),
+                    active_mask & (min_slack < (tile_loads / np.maximum(speeds, 0.25)) * 0.95),
                     1.0,
                     0.0,
                 )
@@ -200,7 +201,7 @@ class MPCScheduler(BaseScheduler):
         )
         return (
             self.w.w_peak * peak_cost
-            + self.w.w_mean_temp * mean_cost
+            + self.w.w_excess * excess_cost
             + self.w.w_grad * grad_cost
             + self.w.w_cycling * cycling_cost
             + self.w.w_throughput * tp_loss
@@ -271,7 +272,7 @@ class MPCScheduler(BaseScheduler):
                 dvfs[i] = 0
                 continue
             best_d = int(dvfs[i])
-            for cand_d in (0, 1, 2):
+            for cand_d in (0, 3, 1, 2):
                 dvfs[i] = cand_d
                 c = self._evaluate_cost(
                     state,

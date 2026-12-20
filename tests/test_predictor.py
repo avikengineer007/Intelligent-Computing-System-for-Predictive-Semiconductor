@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from thermosense.config import ThermoSenseConfig
+from thermosense.config import ThermoSenseConfig, set_global_seed
 from thermosense.logging_utils import RunLogger
 from thermosense.predictor.models import GRUForecaster
 from thermosense.predictor.train import run_loo_comparison
@@ -17,6 +17,7 @@ def test_gru_parameter_budget() -> None:
 
 
 def test_loo_predictor_beats_persistence_and_arx_with_calibrated_latency(tmp_path: Path) -> None:
+    set_global_seed(42)
     cfg = ThermoSenseConfig(runs_dir=tmp_path)
     logger = RunLogger(cfg, run_name="test_pred", base_dir=tmp_path)
 
