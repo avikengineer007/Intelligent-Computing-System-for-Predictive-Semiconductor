@@ -1,0 +1,29 @@
+seed: 42
+runs_dir: runs
+
+chip:
+  rows: 4
+  cols: 4
+  ambient_temp_c: 35.0
+  dt_s: 0.05
+  emergency_temp_c: 95.0
+
+stress:
+  coffin_manson_exponent: 2.0
+  activation_energy_ev: 0.7
+  ref_temp_c: 55.0
+
+predictor:
+  horizons_s: [1, 5, 10, 30]
+  history_window_s: 10
+  max_params: 5000000
+  use_amp: true
+
+scheduler:
+  control_period_s: 0.5
+  migration_cost: 0.5
+  hysteresis_c: 2.0
+
+safety:
+  allow_actuation: false
+  watchdog_temp_c: 95.0
